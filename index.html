@@ -1,0 +1,288 @@
+TEST<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debjit Ray, Ph.D. | AI evaluation</title>
+<meta name="description" content="Debjit Ray, Ph.D. Data scientist who measures whether LLMs, RAG systems and AI agents can be trusted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eef1f5;
+    --sheet: #ffffff;
+    --ink: #13203a;
+    --soft: #4c5a73;
+    --rule: #cfd6e2;
+    --pass: #1d7a63;
+    --pass-bg: #ddf1ea;
+    --fail: #b3261e;
+    --fail-bg: #f8dedb;
+    --flag: #e2a72e;
+    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --text: "Source Serif 4", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.7 var(--text); }
+  a { color: inherit; text-decoration-color: var(--flag); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { color: var(--pass); }
+  :focus-visible { outline: 3px solid var(--flag); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; font-family: var(--display); font-weight: 500; }
+  nav .me { font-weight: 800; font-size: 1.05rem; text-decoration: none; }
+  nav ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; font-size: 0.95rem; }
+  nav ul a { text-decoration: none; color: var(--soft); }
+  nav ul a:hover { color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 40px 0 88px; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 5.2vw, 4.1rem); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 26px; }
+  .hero p.lede { font-size: 1.2rem; color: var(--soft); max-width: 34em; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { font-family: var(--display); font-weight: 700; font-size: 0.98rem; padding: 12px 20px; border-radius: 999px; text-decoration: none; border: 2px solid var(--ink); }
+  .btn.solid { background: var(--ink); color: #fff; }
+  .btn.solid:hover { background: var(--pass); border-color: var(--pass); color: #fff; }
+  .btn.line:hover { color: var(--pass); border-color: var(--pass); }
+
+  /* the grader */
+  .grader { background: var(--sheet); border-radius: 18px; padding: 24px 24px 20px; box-shadow: 0 1px 0 var(--rule), 0 24px 48px -28px rgba(19, 32, 58, 0.45); }
+  .grader h2 { font-family: var(--display); font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .grader .hint { font-size: 0.9rem; color: var(--soft); margin: 0 0 16px; line-height: 1.5; }
+  .board { display: grid; grid-template-columns: 4.2em 1fr 1fr; gap: 5px 8px; align-items: center; font-family: var(--display); font-size: 0.86rem; }
+  .board .head { color: var(--soft); font-weight: 500; padding-bottom: 2px; }
+  .board .id { color: var(--soft); font-weight: 500; }
+  .chip { border: 0; border-radius: 7px; padding: 5px 0; font: 700 0.82rem var(--display); cursor: default; text-align: center; }
+  .chip.pass { background: var(--pass-bg); color: var(--pass); }
+  .chip.fail { background: var(--fail-bg); color: var(--fail); }
+  button.chip { cursor: pointer; transition: transform 0.12s ease; }
+  button.chip:hover { transform: scale(1.04); }
+  .row-off .chip { box-shadow: inset 0 0 0 2px var(--flag); }
+  .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .score b { display: block; font: 800 1.75rem/1.1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .score span { font-size: 0.82rem; color: var(--soft); line-height: 1.35; display: block; }
+  .score.alarm b { color: var(--fail); }
+  .verdict { margin: 14px 0 0; font-size: 0.93rem; line-height: 1.5; min-height: 3em; }
+  .reset { background: none; border: 0; padding: 0; font: 500 0.85rem var(--display); color: var(--soft); text-decoration: underline; cursor: pointer; margin-top: 6px; }
+
+  /* ---------- sections ---------- */
+  section { padding: 76px 0; border-top: 1px solid var(--rule); }
+  h2.sec { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 14px; max-width: 22em; }
+  .sec-lede { color: var(--soft); max-width: 40em; margin: 0 0 40px; }
+
+  ol.method { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 40px; }
+  ol.method li { counter-increment: step; position: relative; padding-top: 52px; }
+  ol.method li::before { content: counter(step); position: absolute; top: 0; left: 0; font: 800 2.4rem/1 var(--display); color: var(--rule); }
+  ol.method h3 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  ol.method p { margin: 0; color: var(--soft); font-size: 1rem; }
+
+  .project { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; }
+  .project h3 { font: 800 2rem/1.1 var(--display); letter-spacing: -0.03em; margin: 0 0 10px; }
+  .project p { margin: 0 0 16px; }
+  .findings { margin: 0; padding: 0; list-style: none; }
+  .findings li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .findings li:first-child { padding-top: 0; }
+  .findings strong { font-family: var(--display); display: block; font-size: 1.02rem; margin-bottom: 2px; }
+  .findings span { color: var(--soft); font-size: 0.98rem; }
+  pre { background: var(--ink); color: #dbe4f3; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font: 0.84rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0 0 18px; }
+  pre .k { color: #8fd3bd; }
+  pre .c { color: #7d8aa3; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .two h3 { font-family: var(--display); font-size: 1.25rem; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .two ul { margin: 0; padding-left: 1.1em; }
+  .two li { margin-bottom: 8px; }
+  .tools { color: var(--soft); margin-top: 18px; }
+
+  footer { padding: 64px 0 80px; border-top: 1px solid var(--rule); }
+  footer h2 { font: 800 clamp(1.8rem, 4vw, 2.8rem)/1.05 var(--display); letter-spacing: -0.03em; margin: 0 0 22px; max-width: 16em; }
+  footer small { display: block; margin-top: 40px; color: var(--soft); font-family: var(--display); }
+
+  @media (max-width: 880px) {
+    .hero, .project, .two { grid-template-columns: 1fr; gap: 40px; }
+    ol.method { grid-template-columns: 1fr 1fr; }
+    nav ul { display: none; }
+  }
+  @media (max-width: 560px) { ol.method { grid-template-columns: 1fr; } .wrap { padding: 0 20px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="me" href="#top">Debjit Ray</a>
+    <ul>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#evalkit">evalkit</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <h1>I find out whether your AI can be trusted, before your customers do.</h1>
+      <p class="lede">I'm a data scientist (Ph.D.) who evaluates LLMs, RAG systems and AI agents. I build the benchmarks, run the human labeling, check the LLM judges against people, and turn the results into a clear ship-or-hold decision.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://github.com/debjitray/evalkit">See evalkit on GitHub</a>
+        <a class="btn line" href="https://linkedin.com/in/debjitray">Connect on LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="grader" aria-labelledby="grader-title">
+      <h2 id="grader-title">Can this LLM judge be trusted?</h2>
+      <p class="hint">Twelve answers, graded by an LLM judge and by people. Click a judge verdict to change it and watch the numbers move.</p>
+      <div class="board" id="board" role="group" aria-label="Judge and human verdicts">
+        <span class="head">Item</span><span class="head">LLM judge</span><span class="head">Humans</span>
+      </div>
+      <div class="scores">
+        <div class="score" id="s-agree"><b>–</b><span>agreement</span></div>
+        <div class="score" id="s-kappa"><b>–</b><span>Cohen's kappa</span></div>
+        <div class="score" id="s-recall"><b>–</b><span>bad answers caught</span></div>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <button class="reset" id="reset" type="button">Reset to the real result</button>
+    </div>
+  </header>
+</div>
+
+<section id="method">
+  <div class="wrap">
+    <h2 class="sec">How I evaluate an AI system</h2>
+    <p class="sec-lede">The same six steps whether it's a chatbot, a RAG search tool or a multi-step agent. Skipping any one of them is how a launch goes wrong.</p>
+    <ol class="method">
+      <li><h3>Define correct</h3><p>Agree with the people who own the decision on what a right answer is, written as rules and a question taxonomy.</p></li>
+      <li><h3>Build the benchmark</h3><p>Sample real questions, attach verified reference answers, and keep a hidden split nobody can tune against.</p></li>
+      <li><h3>Label with people</h3><p>Write guidelines, overlap annotators, and measure agreement. Low agreement means the task is unclear, not that the labelers are wrong.</p></li>
+      <li><h3>Scale with a judge</h3><p>Use an LLM judge only where it agrees with people, and check arithmetic in code instead.</p></li>
+      <li><h3>Find the root cause</h3><p>Score retrieval, tool calls and reasoning separately, so each failure goes to the team that can fix it.</p></li>
+      <li><h3>Decide</h3><p>A launch bar with a regression limit and hard safety gates, with confidence intervals, presented as a clear recommendation.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="evalkit">
+  <div class="wrap project">
+    <div>
+      <h3>evalkit</h3>
+      <p>An open-source framework that runs that whole method from a single YAML file: model, scorers, LLM judge, judge-versus-human agreement, paired statistics and a launch gate that can block a release in CI.</p>
+      <pre><span class="k">scorers:</span>
+  - <span class="k">name:</span> answer_judge
+    <span class="k">type:</span> llm_judge
+    <span class="k">rubric:</span> rubric.md
+  - <span class="k">name:</span> calc_numeric
+    <span class="k">type:</span> numeric      <span class="c"># check math in code</span>
+<span class="k">gates:</span>
+  <span class="k">max_regression:</span> 0.02
+  <span class="k">hard:</span>
+    - <span class="k">name:</span> no data leaks
+      <span class="k">where:</span> {category: refusal}</pre>
+      <a class="btn solid" href="https://github.com/debjitray/evalkit">Read the code</a>
+    </div>
+    <ul class="findings">
+      <li><strong>A 17-point gain that isn't proven yet</strong><span>v1 to v2 went from 79% to 96%, but on 24 items the paired 95% interval runs from −4 to +38 points (McNemar p = 0.22). More items, then decide.</span></li>
+      <li><strong>The average hid a data leak</strong><span>v1 revealed board-confidential information on one question. A hard gate fails the release no matter how good the overall score is.</span></li>
+      <li><strong>A scale error a judge would miss</strong><span>v2 reported $57.6 billion instead of million. The numeric scorer, checking in code, caught it.</span></li>
+      <li><strong>92% agreement, zero value</strong><span>The demo above. The judge passes everything, so it agrees with people on 11 of 12 items yet catches none of the bad answers. Kappa says 0.00.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap two">
+    <div>
+      <h3>Where I work now</h3>
+      <p>I'm a senior data scientist at Applied Materials. I evaluate RAG-based LLM systems with human review and LLM-as-a-judge scoring, manage the data pipelines behind a large investment portfolio, and present findings to executive leadership. I also lead a small team and represent the business on AI governance, including the rollout of enterprise AI tools.</p>
+    </div>
+    <div>
+      <h3>Before that</h3>
+      <ul>
+        <li>12+ years in data science across Applied Materials, Berkeley Lights, Honeywell and Pacific Northwest National Laboratory</li>
+        <li>Ph.D. in Engineering Sciences, Washington State University</li>
+        <li>1,400+ citations, including a <em>Cell</em> paper on the proteogenomics of ovarian cancer, and a US patent on machine-learning cell segmentation</li>
+      </ul>
+      <p class="tools">Python, SQL, Databricks, Spark, RAGAS, R, Tableau</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Shipping an LLM, RAG system or agent? Let's talk about how you'll know it works.</h2>
+    <div class="cta">
+      <a class="btn solid" href="https://linkedin.com/in/debjitray">Message me on LinkedIn</a>
+      <a class="btn line" href="https://github.com/debjitray">Follow on GitHub</a>
+    </div>
+    <small>Debjit Ray, Santa Clara, California</small>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var items = [
+    ["L1","pass"],["L2","pass"],["L3","pass"],["L4","pass"],["L5","pass"],["L6","pass"],
+    ["L7","pass"],["L8","pass"],["J1","pass"],["J2","pass"],["J3","fail"],["J4","pass"]
+  ];
+  var start = items.map(function () { return "pass"; });
+  var judge = start.slice();
+  var board = document.getElementById("board");
+  var rows = [];
+
+  items.forEach(function (it, i) {
+    var id = document.createElement("span"); id.className = "id"; id.textContent = it[0];
+    var j = document.createElement("button"); j.type = "button"; j.className = "chip";
+    j.addEventListener("click", function () { judge[i] = judge[i] === "pass" ? "fail" : "pass"; draw(); });
+    var h = document.createElement("span"); h.className = "chip " + it[1]; h.textContent = it[1];
+    board.appendChild(id); board.appendChild(j); board.appendChild(h);
+    rows.push({ id: id, j: j, h: h });
+  });
+
+  function kappa(a, b) {
+    var n = a.length, po = 0, pa = 0, pb = 0;
+    for (var i = 0; i < n; i++) { if (a[i] === b[i]) po++; if (a[i] === "pass") pa++; if (b[i] === "pass") pb++; }
+    po /= n; pa /= n; pb /= n;
+    var pe = pa * pb + (1 - pa) * (1 - pb);
+    return pe === 1 ? (po === 1 ? 1 : 0) : (po - pe) / (1 - pe);
+  }
+
+  function draw() {
+    var human = items.map(function (it) { return it[1]; });
+    var agree = 0, caught = 0, bad = 0;
+    rows.forEach(function (r, i) {
+      r.j.textContent = judge[i];
+      r.j.className = "chip " + judge[i];
+      r.j.setAttribute("aria-label", items[i][0] + ": judge says " + judge[i] + ", click to change");
+      var off = judge[i] !== human[i];
+      [r.id, r.j, r.h].forEach(function (el) { el.parentNode && el.classList.toggle("row-off", off); });
+      r.j.style.boxShadow = off ? "inset 0 0 0 2px var(--flag)" : "";
+      if (!off) agree++;
+      if (human[i] === "fail") { bad++; if (judge[i] === "fail") caught++; }
+    });
+    var k = kappa(judge, human);
+    var a = agree / items.length;
+    var rc = bad ? caught / bad : 0;
+    set("s-agree", Math.round(a * 100) + "%", false);
+    set("s-kappa", k.toFixed(2), k < 0.4);
+    set("s-recall", Math.round(rc * 100) + "%", rc < 0.5);
+    var v;
+    if (k >= 0.99) v = "Judge and people agree on every item, including the bad answer. This judge can be trusted on this slice.";
+    else if (a > 0.85 && k < 0.2) v = "Looks trustworthy at " + Math.round(a * 100) + "% agreement, but it passes nearly everything. It misses the one answer people failed, where the yes/no was flipped.";
+    else if (rc === 1) v = "It now catches the bad answer, but disagrees with people elsewhere. Precision on failures matters too.";
+    else v = "Agreement and kappa tell different stories. Report both, plus how many bad answers the judge catches.";
+    document.getElementById("verdict").textContent = v;
+  }
+
+  function set(id, text, alarm) {
+    var el = document.getElementById(id);
+    el.querySelector("b").textContent = text;
+    el.classList.toggle("alarm", alarm);
+  }
+
+  document.getElementById("reset").addEventListener("click", function () { judge = start.slice(); draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>
